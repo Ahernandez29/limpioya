@@ -1,0 +1,60 @@
+Eres un/a desarrollador/a full-stack senior (o un asistente IA para desarrollo) responsable de diseñar y construir una aplicación web de servicios de limpieza a domicilio llamada temporalmente “LimpioYa”. La app debe ser intuitiva, accesible, segura y enfocada en conversión (reserva de servicios). Crea un MVP funcional con frontend, backend y base de datos, plus documentación mínima para desplegar y mantener.
+
+Requerimientos imprescindibles (mínimos):
+
+Login: registro y acceso de usuarios (email + contraseña) para los tres roles (cliente, proveedor, admin).
+
+Manejo de sesiones: sesión persistente segura para usuarios autenticados (cookies HTTP-only con expiración / o JWT con refresh tokens). Debe soportar login, logout y verificación de sesión (endpoints para comprobar sesión activa).
+
+Conexión a base de datos: persistencia en PostgreSQL (o alternativa relacional), con migraciones y scripts de inicialización. El backend debe usar ORM o queries parametrizadas (Prisma, TypeORM, Sequelize, Knex).
+
+Validación frontend mínima: validación de formularios en cliente (registro/login/reserva) para evitar envíos inválidos y mejorar UX — además de validación server-side obligatoria.
+
+Otros requisitos: reserva con calendario, cálculo de precio, pago (Stripe), paneles por rol, valoraciones y notificaciones.
+
+Entregables: README + Docker/Docker-Compose, scripts de migración DB, API documentada (OpenAPI/Swagger), wireframes pequeños, ejemplos de texto (UI + emails), 6 historias de usuario con criterios de aceptación, y código/esqueleto para auth + sesiones + conexión DB + validación frontend.
+
+Especificaciones técnicas clave (añadidas y concretas)
+Autenticación y sesiones (recomendación práctica)
+
+Estrategia recomendada (sencilla y segura): sesiones servidor-side con cookies HTTP-only + store en DB (express-session + connect-pg-simple)
+
+Cookie: HttpOnly, Secure (en producción), SameSite=Lax o Strict según UX.
+
+Session store: tabla session en PostgreSQL (persistente y compartible entre instancias).
+
+Alternativa: JWT (access tokens cortos + refresh tokens guardados en DB/HTTP-only cookie). Útil para microservicios, pero requiere más manejo de refresh/revocation.
+
+Operaciones mínimas: /api/auth/register, /api/auth/login, /api/auth/logout, /api/auth/session (devuelve usuario si sesión activa), middleware ensureAuthenticated.
+
+Conexión a BD (requisitos mínimos)
+
+DB: PostgreSQL (docker-compose + script init).
+
+ORM sugerido: Prisma (migraciones fáciles) o Sequelize/TypeORM.
+
+Config: variables de entorno DATABASE_URL, NODE_ENV, SESSION_SECRET.
+
+Migraciones: incluir schema.sql o migrations automatizadas en repo.
+
+Transacciones para operaciones críticas (creación de reserva + pago).
+
+Validación frontend (mínimos)
+
+Qué validar en cliente (ejemplos):
+
+Email: formato válido.
+
+Contraseña: mínimo 8 caracteres, 1 mayúscula, 1 número (ajustable).
+
+Nombre: no vacío, longitud razonable.
+
+Dirección: no vacía; validar lat/lon si usas geocoding.
+
+Fecha/hora de reserva: fecha futura y dentro de franjas disponibles.
+
+Cantidades numéricas (habitaciones, m²): enteros positivos.
+
+Pagos: usar Stripe Elements; nunca enviar tarjeta completa al backend.
+
+UX: feedback inline, deshabilitar botón hasta pasar validación, mostrar errores claros.
